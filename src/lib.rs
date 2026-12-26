@@ -158,6 +158,7 @@ pub mod window {
     pub fn order_quit() {
         let mut d = native_display().lock().unwrap();
         d.quit_ordered = true;
+        let _ = d.native_requests.send(native::Request::ScheduleUpdate);
     }
 
     /// Shortcut for `order_quit`. Will add a legacy attribute at some point.
@@ -173,6 +174,7 @@ pub mod window {
     pub fn request_quit() {
         let mut d = native_display().lock().unwrap();
         d.quit_requested = true;
+        let _ = d.native_requests.send(native::Request::ScheduleUpdate);
     }
 
     /// Cancels a pending quit request, either initiated
@@ -342,6 +344,10 @@ where
         let mut f = Some(f);
         let f = &mut f;
         match conf.platform.linux_backend {
+            conf::LinuxBackend::Headless => {
+                native::linux_headless::run(&conf, f)
+                    .unwrap_or_else(|err| panic!("Headless backend failed: {}", err));
+            }
             conf::LinuxBackend::X11Only => {
                 native::linux_x11::run(&conf, f).expect("X11 backend failed")
             }

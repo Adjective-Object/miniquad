@@ -56,6 +56,9 @@ pub enum LinuxX11Gl {
 
 #[derive(Debug)]
 pub enum LinuxBackend {
+    /// Render to an EGL pbuffer without X11 or Wayland.
+    /// Requires EGL 1.5 and the Mesa surfaceless platform.
+    Headless,
     X11Only,
     WaylandOnly,
     X11WithWaylandFallback,
@@ -82,7 +85,8 @@ pub struct Platform {
     /// try EGL. If EGL also fails - panic.
     pub linux_x11_gl: LinuxX11Gl,
 
-    /// Wayland or X11. Defaults to X11WithWaylandFallback - miniquad will try
+    /// Wayland, X11, or an explicitly selected headless EGL pbuffer.
+    /// Defaults to X11WithWaylandFallback - miniquad will try
     /// to load "libX11.so", but if there is no - will try to initialize
     /// through wayland natively. If both  fails (no graphics server at
     /// all, like KMS) - will panic.
